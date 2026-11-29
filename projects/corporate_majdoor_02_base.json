@@ -1,0 +1,69 @@
+{
+  "output": "edit/corporate_majdoor/base.mp4",
+  "font": "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+  "grade": "eq=contrast=1.07:saturation=1.08,vibrance=0.13,curves=master='0/0 0.25/0.225 0.5/0.5 0.8/0.83 1/1'",
+  "audio": null,
+  "segments": [
+    {
+      "src": "assets/raw/set_02/office_01.mov",
+      "start": 4.5,
+      "end": 9.0,
+      "speed": 2.25,
+      "zoom": [
+        1.0,
+        1.12
+      ],
+      "focus": [
+        0.55,
+        0.5
+      ],
+      "texts": []
+    },
+    {
+      "src": "assets/raw/set_02/weekend_market_01.mp4",
+      "start": 0.0,
+      "end": 1.65,
+      "speed": 1.0,
+      "zoom": [
+        1.12,
+        1.0
+      ],
+      "texts": []
+    },
+    {
+      "src": "assets/raw/set_02/weekend_market_01.mp4",
+      "start": 1.75,
+      "end": 9.9,
+      "speed": 3.0,
+      "zoom": 1.05,
+      "texts": []
+    },
+    {
+      "src": "assets/raw/set_02/weekend_market_01.mp4",
+      "start": 9.9,
+      "end": 11.4,
+      "speed": 0.5,
+      "zoom": [
+        1.0,
+        1.15
+      ],
+      "focus": [
+        0.8,
+        0.6
+      ],
+      "texts": []
+    },
+    {
+      "src": "assets/raw/set_02/weekend_market_01.mp4",
+      "start": 11.8,
+      "end": 12.6,
+      "speed": 0.5,
+      "hold": 1.4,
+      "zoom": [
+        1.0,
+        1.08
+      ],
+      "texts": []
+    }
+  ]
+}

@@ -18,7 +18,9 @@ x / y are fractions of the frame (x may be "center"); size is px at 1080 wide.
 Optional per segment:
   "speed": 0.5        slow motion (0.5 is smooth for 60 fps footage), 2.0 = double speed
   "zoom": 1.35        static punch-in, or [1.0, 1.4] to zoom in / [1.4, 1.0] to zoom out
-  "focus": [cx, cy]   where the zoom aims, 0..1 across the frame (default centre)
+  text "box": 0.45    dark translucent box behind a caption (opacity)
+  "hold": 1.2         freeze the last frame for 1.2 s
+  "focus": [cx, cy]   where the zoom (and the 9:16 crop of horizontal footage) aims, 0..1 across the frame (default centre)
 Speed ramps: list the same clip as consecutive segments with different speeds.
 Text t0/t1 are in reel time, i.e. after the speed change.
 """
@@ -40,10 +42,11 @@ def drawtext(t: dict, font: str) -> str:
     y = f"h*{t['y']}"
     size = t.get("size", 96)
     return (
-        f"drawtext=fontfile='{font}':text='{esc(t['text'])}':fontsize={size}"
-        f":fontcolor=white:borderw={max(2, size // 22)}:bordercolor=black@0.9"
+        f"drawtext=fontfile='{t.get('font', font)}':text='{esc(t['text'])}':fontsize={size}"
+        f":fontcolor={t.get('color', 'white')}:borderw={max(2, size // 22)}:bordercolor=black@0.9"
         f":shadowx=0:shadowy=3:shadowcolor=black@0.35"
-        f":x={x}:y={y}:enable='between(t,{t['t0']},{t['t1']})'"
+        + (f":box=1:boxcolor=black@{t['box']}:boxborderw={size // 5}" if t.get("box") else "")
+        + f":x={x}:y={y}:enable='between(t,{t['t0']},{t['t1']})'"
     )
 
 
@@ -58,7 +61,8 @@ def build(spec: dict) -> list[str]:
     for i, seg in enumerate(spec["segments"]):
         src_dur = seg["end"] - seg["start"]
         speed = seg.get("speed", 1.0)
-        dur = src_dur / speed  # length in the finished reel
+        hold = seg.get("hold", 0.0)  # freeze the last frame for this many seconds
+        dur = src_dur / speed + hold  # length in the finished reel
         total += dur
         cmd += ["-ss", str(seg["start"]), "-t", f"{src_dur:.3f}", "-i", seg["src"]]
 
@@ -72,7 +76,9 @@ def build(spec: dict) -> list[str]:
         chain = [
             f"setpts=(PTS-STARTPTS)/{speed}",  # <1 = slow motion, >1 = fast
             f"fps={FPS}",
-            "crop='min(iw,ih*9/16)':'min(ih,iw*16/9)'",  # force 9:16
+            *([f"tpad=stop_mode=clone:stop_duration={hold}"] if hold else []),
+            # force 9:16 (horizontal footage is cropped around the focus point)
+            f"crop='min(iw,ih*9/16)':'min(ih,iw*16/9)':x='(iw-ow)*{cx}':y='(ih-oh)*{cy}'",
             f"scale=w='trunc({W}*{zexpr}/2)*2':h='trunc({H}*{zexpr}/2)*2'"
             f":eval=frame:flags=lanczos",
             f"crop={W}:{H}:x='(iw-ow)*{cx}':y='(ih-oh)*{cy}'",
